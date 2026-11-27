@@ -28,4 +28,3 @@ run tpc.exe
 - easier png customization
 - - remove 11:10 aspect ratio restriction
 - - minimize clickable space of a png as much as possible
-- bounce
