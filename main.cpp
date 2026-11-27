@@ -1,3 +1,4 @@
+#include <cmath>
 #include <iostream>
 #include <raylib.h>
 #include "GlobalInput.h"
@@ -6,12 +7,15 @@
 
 using namespace std;
 
+static bool bounceOn = true; //set to false to turn off bounce
+
 static double lastInputTime = -1.0;
 static Vector2 dragOffset;
 static vector<Texture2D> imgs;
 static Texture2D currentFrame;
 static bool typingFrame = false;
 static bool dragging = false;
+static double bounceStart = -1.0;
 
 enum class InputState{
     TYPING, BACKSPACE, MOUSE, ENTER, HYPHEN, EXCLAMATION, QUESTION
@@ -29,9 +33,11 @@ void keepWindowTopmost(void* windowHandle);
 
 static void input(){
     bool active = false;
+    bool newPress = false;
     if(globalKeyPressed(Key::BACKSPACE)){
         state = InputState::BACKSPACE;
         active = true;
+        newPress = true;
     }
     else if(globalKeyPressed(Key::ENTER)){
         state = InputState::ENTER;
@@ -40,6 +46,7 @@ static void input(){
     else if(globalKeyPressed(Key::HYPHEN)){
         state = InputState::HYPHEN;
         active = true;
+        newPress = true;
     }
     else if(globalKeyPressed(Key::ANY)){
         state = InputState::TYPING;
@@ -47,11 +54,15 @@ static void input(){
         if(side == KeySide::LEFT) typingFrame = true;
         else if(side == KeySide::RIGHT) typingFrame = false;
         active = true;
+        newPress = true;
     }
     else if(globalMousePressed()){
         state = InputState::MOUSE;
         active = true;
+        newPress = true;
     }
+
+    if(newPress) bounceStart = GetTime();
 
     if(globalKeyDown(Key::ANY)){
         active = true;
@@ -100,8 +111,14 @@ static void move(){
 }
 
 static void draw(){
+    float bounce = 0, duration = 0.1f, height = 10.0f; //change bounce properties
+    float elapsed = GetTime() - bounceStart;
+    if(bounceOn && bounceStart >= 0 && elapsed < duration){
+        float progress = elapsed / duration;
+        bounce = sinf(progress * PI) * height;
+    }
     float x = (GetScreenWidth() - 165) / 2.0f;
-    float y = (GetScreenHeight() - 150) / 2.0f;
+    float y = (GetScreenHeight() - 150) / 2.0f - bounce;
     BeginDrawing();
     ClearBackground(BLANK);
     DrawTexturePro(currentFrame, {0, 0, (float)currentFrame.width, (float)currentFrame.height},{x, y, 165, 150}, {0, 0}, 0, WHITE);
