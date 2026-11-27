@@ -241,3 +241,38 @@ bool globalKeyDown(const Key key){
     if(code == -1) return false;
     return heldKeys.contains(code);
 }
+
+@interface BounceMenuHandler : NSObject
+@property(nonatomic, assign) bool *bounceOn;
+- (void)toggleBounce:(id)sender;
+@end
+
+@implementation BounceMenuHandler
+
+- (void)toggleBounce:(id)sender{
+    if(self.bounceOn){
+        *self.bounceOn = !*self.bounceOn;
+    }
+}
+
+@end
+
+void showContextMenu(void* windowHandle, bool& bounceOn){
+    NSMenu *menu = [[NSMenu alloc] initWithTitle:@"TPC"];
+    NSMenuItem *item = [[NSMenuItem alloc]
+        initWithTitle:@"Bounce"
+        action:nil
+        keyEquivalent:@""];
+
+    BounceMenuHandler *handler = [[BounceMenuHandler alloc] init];
+    handler.bounceOn = &bounceOn;
+    item.target = handler;
+    item.action = @selector(toggleBounce:);
+
+    item.state = bounceOn ? NSControlStateValueOn : NSControlStateValueOff;
+    [menu addItem:item];
+
+    [NSMenu popUpContextMenu:menu
+        withEvent:[NSApp currentEvent]
+        forView:[NSApp keyWindow].contentView];
+}

@@ -27,9 +27,10 @@ enum Frame{
     IDLE, BACKSPACE, MOUSE, LEFT, RIGHT, ENTER, HYPHEN, EXCLAMATION, QUESTION
 };
 
+void showContextMenu(void* windowHandle, bool& bounceOn);
+
 #ifdef _WIN32
 void keepWindowTopmost(void* windowHandle);
-void showContextMenu(void* windowHandle, bool& bounceOn);
 #endif
 
 static void input(){
@@ -144,10 +145,10 @@ static void run(){
     while(!WindowShouldClose()){
         input();
         move();
-#ifdef _WIN32
-        keepWindowTopmost(GetWindowHandle());
         if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
             showContextMenu(GetWindowHandle(), bounceOn);
+#ifdef _WIN32
+        keepWindowTopmost(GetWindowHandle());
 #endif
         draw();
     }
