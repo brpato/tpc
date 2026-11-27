@@ -172,3 +172,17 @@ bool globalKeyDown(const Key key){
     if(code == -1) return false;
     return (GetAsyncKeyState(code) & 0x8000) != 0;
 }
+
+void showContextMenu(void* windowHandle, bool& bounceOn){
+    HWND hwnd = static_cast<HWND>(windowHandle);
+    HMENU menu = CreatePopupMenu();
+    if(!menu) return;
+    AppendMenuW(menu, MF_STRING | (bounceOn ? MF_CHECKED : 0), 1, L"Bounce");
+    POINT cursor;
+    GetCursorPos(&cursor);
+    SetForegroundWindow(hwnd);
+    int selected = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, cursor.x, cursor.y, 0, hwnd, nullptr);
+    if(selected == 1) bounceOn = !bounceOn;
+    DestroyMenu(menu);
+    PostMessage(hwnd, WM_NULL, 0, 0);
+}
