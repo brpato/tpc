@@ -18,11 +18,11 @@ run tpc.exe
 - doesn't work with exclusive fullscreen
 - doesn't work with anti-cheats that prevent global input reading
 - can sit under the taskbar if certain actions happen in a certain order (Windows)
-- always sits under the task bar (in macOS)
+- always sits under the task bar (on macOS)
 - macOS requires setup because it would require a DEVELOPER FEE? Im good
 
 ### bugs:
-- keyboard frame getting stuck? had to close and reopen? (ALLEGEDLY)
+- keyboard frame getting stuck after screenshotting (on macOS), left shift to fix
 
 ### plans:
 - easier png customization
